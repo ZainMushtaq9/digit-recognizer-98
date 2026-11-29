@@ -1,0 +1,4 @@
+model,accuracy,precision_macro,recall_macro,f1_macro,fit_predict_seconds,n_train,n_valid
+SVC poly degree=2 (source model),0.9774,0.9773,0.9772,0.9772,37.7,31500,10500
+Logistic Regression,0.913,0.9119,0.9116,0.9116,319.5,31500,10500
+SVC RBF (10k subsample),0.9669,0.9666,0.9666,0.9666,14.5,10000,10500
