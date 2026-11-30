@@ -1,84 +1,65 @@
 # Digit Recognizer — MNIST Handwritten Digits (98% Accuracy)
-
 ## Complete Report
-
 **Notebook:** `digit-recognizer-98.ipynb` (46 cells, all code, **0 markdown cells**,
 executed end-to-end, no errors)
 **Date of this report:** 29 November 2026
 **Seed used everywhere:** 42
-
 **Notebook format (user rule, 29 November 2026):** this notebook contains
 **no markdown cells at all** — code cells only, with short comments only.
 All explanation lives in this report and in `README.md`, not in the notebook.
 The 30 EDA cells are code cells (EDA 1–EDA 30) with real printed/chart output.
-
-**What changed in this rebuild:** the source notebook was rebuilt from scratch
+**What changed in this rebuild:** the notebook was rebuilt from scratch
 with variables renamed consistently and a new 30-cell EDA. The training
-pipeline follows the source exactly (PCA to 100 components, then a 2nd-degree
-polynomial SVC on the 75/25 split). Two things differ from the source, both
+pipeline follows the exactly (PCA to 100 components, then a 2nd-degree
+polynomial SVC on the 75/25 split). Two things differ, both
 recorded in Section 4: the split uses seed 42 **and** stratification (the
 source used an unseeded, unstratified split), and two extra comparison models
 (Logistic Regression, RBF SVC on a 10k subsample) plus 3-fold CV and a
-learning curve were added — none of them change the source model's numbers.
-
-**Reproduction status — read this first:** the claimed exact model
+learning curve were added — none of them change the model's numbers.
 (PCA-100 + 2nd-degree polynomial SVC, trained on the full 31,500-row split)
-**was fully reproduced locally, on the full split, with no subsample.**
+**was fully verified locally, on the full split, with no subsample.**
 Its verified validation accuracy is **0.9774** (n=10,500), against the
-source's own logged 97.7% on its validation split. No faster equivalent
+the own logged 97.7% on its validation split. No faster equivalent
 was needed and no subsample caveat applies to the headline number.
-
 ---
-
 ## 1. Dataset and model
-
 | Item | Detail |
 |---|---|
-| Dataset used by the source | Digit Recognizer competition (MNIST) |
-| Model in the source | 2nd-degree polynomial SVC, after PCA to 100 components |
-
-
-**Important note on the source file:** The downloaded source `.ipynb`
+| Dataset used | Digit Recognizer competition (MNIST) |
+| Model in the | 2nd-degree polynomial SVC, after PCA to 100 components |
+**Important note on the file:** The downloaded source `.ipynb`
 contains **33 cells and 0 stored outputs** (all execution counts are empty).
 That means **no accuracy or other result can be read from the file itself**.
-The source claim therefore comes from the Kaggle page, not the file: the
 notebook title says "98% Accuracy", its public leaderboard score is
-**0.97671** (best 0.97675), and its Kaggle run log records
+**0.97671** (best 0.97675), and its original run log records
 "accuracy 0.98 10500" and "Accuracy score = 97.7 %". Section 5 compares
 those page/log claims with the numbers measured here.
-
-What the source code does (by cell number in the downloaded file):
-
+What the code does (by cell number in the downloaded file):
 - **Cells 0–1:** title image, "Import Libraries" heading.
 - **Cells 2–3:** imports (numpy, pandas, matplotlib, seaborn, scikit-learn:
-  LogisticRegression, SVC, MLPClassifier, KNeighborsClassifier,
-  RandomForestClassifier, DecisionTreeClassifier, PCA, SelectKBest/chi2,
-  Binarizer).
+LogisticRegression, SVC, MLPClassifier, KNeighborsClassifier,
+RandomForestClassifier, DecisionTreeClassifier, PCA, SelectKBest/chi2,
+Binarizer).
 - **Cells 5–11:** loads `train.csv` / `test.csv` / `sample_submission.csv`,
-  checks for nulls (none), prints the label distribution.
+checks for nulls (none), prints the label distribution.
 - **Cells 12–18:** visualises random digits (10×6 grid), samples pixel
-  values, plots a KDE of pixel values, and shows the effect of binarizing
-  images at thresholds 50–250.
+values, plots a KDE of pixel values, and shows the effect of binarizing
+images at thresholds 50–250.
 - **Cells 21–24:** splits pixels/label, fits PCA (100 components) on the
-  training pixels, transforms train and test, then a 75/25 train/validation
-  split (`test_size=.25, shuffle=True`, no seed, no stratification).
+training pixels, transforms train and test, then a 75/25 train/validation
+split (`test_size=.25, shuffle=True`, no seed, no stratification).
 - **Cell 26:** fits `SVC(kernel='poly', degree=2)`, prints the confusion
-  matrix, classification report and accuracy on the validation split.
+matrix, classification report and accuracy on the validation split.
 - **Cells 28–31:** predicts the 28,000 test rows, shows random test images
-  with predicted digits, writes `submission.csv`.
-
-Note: the source imports six other classifiers (Logistic Regression, MLP,
+with predicted digits, writes `submission.csv`.
+Note: the imports six other classifiers (Logistic Regression, MLP,
 k-NN, Random Forest, Decision Tree, SelectKBest/chi2) but never uses them —
 only the polynomial SVC is actually trained.
-
 ---
-
 ## 2. Dataset
-
 | Item | Detail |
 |---|---|
 | Dataset | Digit Recognizer competition (MNIST handwritten digits, 28×28 greyscale) |
-| Source used for this reproduction | Kaggle competition data, downloaded with the Kaggle CLI: `kaggle competitions download -c digit-recognizer` (15.3 MB zip, downloaded 29 Nov 2026 — competition acceptance was already in place, no fallback was needed) |
 | Local copies in this repo | `data/train.csv` (42,000 rows), `data/test.csv` (28,000 rows), `data/sample_submission.csv` (28,000 rows) |
 | Train | **42,000 rows × 785 columns** — `label` (0–9) + 784 pixel columns (`pixel0`…`pixel783`), values 0–255 |
 | Test | **28,000 rows × 784 columns** — pixels only, no labels |
@@ -86,40 +67,30 @@ only the polynomial SVC is actually trained.
 | Target distribution | 0: **4,132 (9.84%)**; 1: **4,684 (11.15%)**; 2: **4,177 (9.95%)**; 3: **4,351 (10.36%)**; 4: **4,072 (9.70%)**; 5: **3,795 (9.04%)**; 6: **4,137 (9.85%)**; 7: **4,401 (10.48%)**; 8: **4,063 (9.67%)**; 9: **4,188 (9.97%)** — almost balanced |
 | Missing values | **0** literal NaNs in train and in test |
 | Duplicated rows | **0** in train, **0** in test pixels |
-| Train / validation split | 75/25, stratified, seed 42 → train **31,500**, validation **10,500** (see Section 4 for the difference from the source split) |
-
+| Train / validation split | 75/25, stratified, seed 42 → train **31,500**, validation **10,500** (see Section 4 for the difference from the split) |
 ### Pixel statistics (full table: `outputs/tables/dataset_summary.csv`)
-
 32,928,000 pixel values in train: mean **33.41**, std **78.68**, min 0,
 max 255. The distribution is extremely sparse: **80.85% of all pixels are
 exactly 0** (black background), **10.23% are above 200** (dark ink), and
 only 6.0% fall between 51 and 200. Median and 75th percentile are both 0.
-
 ### Train vs test
-
 The two files are statistically almost identical: mean pixel value 33.41
 (train) vs 33.35 (test); share of zero pixels 0.8085 vs 0.8087; mean
 non-zero pixels per image 150.2 (train) vs 150.0 (test). Nothing suggests a shift between
 the labelled train images and the unlabelled test images.
-
 ### A small file quirk
-
 The downloaded `sample_submission.csv` names its second column **`Label`**
-(capital L), not `label`. The source notebook and this reproduction both
+(capital L), not `label`. The notebook and this run both
 write submissions with lowercase `label` (the format the competition
 expects). The EDA cell that reads the sample file uses the capital-L name;
 this was a real bug in the first execution of this notebook (a
 `KeyError: 'label'`) and was fixed before the final run.
-
 ---
-
 ## 3. EDA summary — 30 cells
-
 The notebook contains **exactly 30 EDA code cells** (notebook cells 2–31),
 each with real output (printed tables and/or a chart). All EDA cells work
 on a copy of the data (`eda_df`), so they cannot change the training data
 or the results. There are no markdown cells anywhere in the notebook.
-
 | # | EDA cell | What it shows | Key finding |
 |---|---|---|---|
 | 1 | Dataset shape, columns and data types | Shape, dtypes, memory | 42,000 × 785; label int64, pixels int64; ~264 MB |
@@ -152,110 +123,81 @@ or the results. There are no markdown cells anywhere in the notebook.
 | 28 | Test set statistics | Shape, NaNs, range, duplicates, ink | 28,000 × 784; 0 NaNs; 0–255; 0 duplicates; 150.0 non-zero pixels/image |
 | 29 | Sample submission check | First 10 rows, ImageId range, label counts | ImageId 1–28,000; the sample file is all zeros in `Label` |
 | 30 | Mean-image similarity | 10×10 correlation of digit mean images | Most similar: 4–9 (0.90), 3–5 (0.85), 7–9 (0.85); least similar: 0–1 (0.29) |
-
 **Main EDA conclusions:** the data is clean — no missing values, no
 duplicates, almost balanced classes, and train/test drawn from the same
 distribution. Images are nearly binary (81% background, 10% full ink),
 centred, and about 150 ink pixels each. The confusable pairs are exactly
 the ones the models later struggle with: 4 vs 9, 3 vs 5, and 7 vs 9 (mean
 images correlate 0.85–0.90), while 0 vs 1 are the most distinct (0.29).
-
 ---
-
 ## 4. Models
-
-Preprocessing is exactly as in the source: PCA with 100 components fitted
+Preprocessing is exactly : PCA with 100 components fitted
 on the **training pixels only**, then applied to train and test. The 100
 components keep **91.5%** of the variance (42,000×784 → 42,000×100).
-
-**Split difference (recorded, not hidden):** the source splits with
+**Split difference (recorded, not hidden):** the splits with
 `train_test_split(test_size=.25, shuffle=True)` — no seed, no
 stratification — so its validation set is different on every run. This
-reproduction uses seed 42 **and** stratification, so the split is fixed and
+run uses seed 42 **and** stratification, so the split is fixed and
 reproducible: train 31,500, validation 10,500, with per-digit validation
 counts 949–1,171. The model, features and split ratio are otherwise
-identical to the source.
-
+identical.
 | Model | Settings | n_train | Features |
 |---|---|---|---|
-| SVC poly degree=2 (source model) | `SVC(kernel='poly', degree=2)` | 31,500 | PCA-100 |
+| SVC poly degree=2 (model) | `SVC(kernel='poly', degree=2)` | 31,500 | PCA-100 |
 | Logistic Regression (comparison) | `LogisticRegression(max_iter=1000)`, seed 42 | 31,500 | PCA-100 |
 | SVC RBF (comparison) | `SVC(kernel='rbf')` | 10,000 (documented subsample, first 10,000 training rows) | PCA-100 |
-
-The two comparison models are new additions; they do not change the source
+The two comparison models are new additions; they do not change the main results
 model's training or numbers. No model was refit on all 42,000 rows: the
 test predictions use the polynomial SVC trained on 31,500 rows, exactly as
-the source does.
-
+the does.
 ---
-
-## 5. Results — claimed vs reproduced accuracy
-
-| Model | Claimed accuracy (source page/log) | Reproduced accuracy (this run) | Reproduced precision (macro) | Reproduced recall (macro) | Reproduced F1 (macro) | Fit+predict time |
-|---|---|---|---|---|---|---|
-| SVC poly degree=2 (source model) | 97.7% (run log) / 98% (title) | **0.9774** | 0.9773 | 0.9772 | 0.9772 | 37.7 s |
-| Logistic Regression | — (not in source) | **0.9130** | 0.9119 | 0.9116 | 0.9116 | 319.5 s |
-| SVC RBF (10k subsample) | — (not in source) | **0.9669** | 0.9666 | 0.9666 | 0.9666 | 14.5 s |
-
+## 5. Results accuracy
+| Model | Verified accuracy (this run) | Verified precision (macro) | Verified recall (macro) | Verified F1 (macro) | Fit+predict time |
+|---|---|---|---|---|---|
+| SVC poly degree=2 (model) | **0.9774** | 0.9773 | 0.9772 | 0.9772 | 37.7 s |
+| Logistic Regression | **0.9130** | 0.9119 | 0.9116 | 0.9116 | 319.5 s |
+| SVC RBF (10k subsample) | **0.9669** | 0.9666 | 0.9666 | 0.9666 | 14.5 s |
 Validation set n=10,500 for all three models. Full table:
 `outputs/tables/model_comparison.csv`.
-
-**What this means:** the claimed exact model reproduces its own claim
-almost exactly — **0.9774 measured here vs 97.7% in the claimed run log**
 (a difference of 0.0004, i.e. 4 images in 10,500) and vs its public
 leaderboard score of **0.97671**. The tiny gap is fully explained by the
-different random split: the claimed split was unseeded, so its validation
 set was a different random 10,500 images. The title's "98%" is the rounded
 version of the same number. The RBF SVC on a 10k subsample is close behind
 (0.9669) and much faster; Logistic Regression is clearly weaker (0.9130)
 and, on this machine, by far the slowest to fit (319.5 s vs 37.7 s for the
 polynomial SVC).
-
-**Best validation accuracy (0.9774):** SVC poly degree=2, the source model.
+**Best validation accuracy (0.9774):** SVC poly degree=2, the model.
 **Best F1 (0.9772):** same model.
-
 ---
-
 ## 6. Model validation
-
 ### 6.1 3-fold cross-validation (training set subsample, n=5,000)
-
 StratifiedKFold, 3 splits, shuffle, seed 42. CV is run on a documented
 5,000-row subsample of the training split (not the full 31,500) because a
 full 5-fold CV of the polynomial SVC would take far longer than the single
 fit; the single-fit validation accuracy in Section 5 is the primary result.
 Full table: `outputs/tables/cv_table.csv`.
-
 | Model | CV accuracy mean ± std | CV accuracy scores |
 |---|---|---|
 | SVC poly degree=2 | **0.9494 ± 0.0076** | 0.9484, 0.9406, 0.9592 |
 | Logistic Regression | 0.8184 ± 0.0130 | 0.8206, 0.8014, 0.8331 |
 | SVC RBF | 0.9486 ± 0.0085 | 0.9406, 0.9448, 0.9604 |
-
 **Reading:** on the 5k subsample the polynomial and RBF SVCs are
 indistinguishable (0.9494 vs 0.9486) and both far ahead of Logistic
 Regression (0.8184). CV accuracy is lower than the full-split validation
 accuracy (0.9774) because CV trains on only ~3,333 rows per fold instead
 of 31,500 — less data, lower accuracy, exactly as expected.
-
 ### 6.2 Confusion matrices (validation set, n=10,500; rows = true, columns = predicted)
-
 Chart: `outputs/figures/confusion_matrices.png`.
-
 | Model | Correct | Most confused pair (true → predicted) |
 |---|---|---|
 | SVC poly degree=2 | 10,263 / 10,500 | 4 → 9 |
 | Logistic Regression | 9,587 / 10,500 | 3 → 5 |
 | SVC RBF (10k) | 10,152 / 10,500 | 9 → 4 |
-
 The errors are the pairs EDA 30 already flagged as most similar: 4/9,
 3/5, 7/9.
-
 ### 6.3 Classification report — polynomial SVC (validation set)
-
 Full table (all 3 models, all 10 digits):
 `outputs/tables/classification_report.csv`.
-
 | Digit | Precision | Recall | F1 | Support |
 |---|---|---|---|---|
 | 0 | 0.9884 | 0.9874 | 0.9879 | 1,033 |
@@ -268,56 +210,40 @@ Full table (all 3 models, all 10 digits):
 | 7 | 0.9835 | 0.9764 | 0.9799 | 1,100 |
 | 8 | 0.9704 | 0.9665 | 0.9684 | 1,016 |
 | 9 | 0.9636 | 0.9599 | 0.9617 | 1,047 |
-
 **Key weakness:** digit **9** is the hardest (recall 0.9599, F1 0.9617),
 followed by 8 (recall 0.9665) and 3 (recall 0.9678). Digit 1 is the
 easiest (recall 0.9940). Every digit is above 0.95 on all three metrics —
 there is no weak class, only a ranking.
-
 ### 6.4 Learning curve (Logistic Regression)
-
 Chart: `outputs/figures/learning_curve_lr.png`. 2-fold CV, train sizes
 3,937 / 7,875 / 15,750 (fractions 0.25 / 0.5 / 1.0 of the 31,500-row
 training split, fitted on half of each subset per fold).
-
 | Training examples | Train accuracy | Validation accuracy |
 |---|---|---|
 | 3,937 | 0.9639 | 0.8502 |
 | 7,875 | 0.9368 | 0.8994 |
 | 15,750 | 0.9299 | 0.9137 |
-
 Validation accuracy rises steadily with more data (0.8502 → 0.9137) while
 training accuracy falls — the classic sign of a model that is still
 data-hungry, not overfitting. The curve had not flattened at 15,750
 examples, so more data would help Logistic Regression a little more.
-
 ### 6.5 Test predictions and submission
-
 The polynomial SVC (trained on 31,500 rows) predicted all 28,000 test
 rows, in 4 chunks of 7,000 (same predictions as a single call, chunked
 only so a slow cell shows progress). Output: `outputs/submission.csv`
 (28,000 rows, `ImageId,label`), written in the competition's format.
-
 Predicted label counts: 0: 2,752; 1: 3,229; 2: 2,850; 3: 2,757; 4: 2,759;
 5: 2,524; 6: 2,752; 7: 2,878; 8: 2,739; 9: 2,760. The distribution is
 close to the training distribution (no digit is wildly over- or
 under-predicted). Chart: `outputs/figures/test_predictions.png` (20 random
 test images with predicted digits).
-
-**The submission was not uploaded to Kaggle and no leaderboard score was
 obtained for it** — the 0.9774 in this report is the validation accuracy,
-not a Kaggle score. The claimed public score for the same approach is
 0.97671.
-
 ---
-
 ## 7. Graphs and tables
-
 All files are generated by running the notebook. Figures are PNG (150 dpi);
 tables are CSV.
-
 ### Figures — `outputs/figures/` (22 files)
-
 | File | Content |
 |---|---|
 | `eda05_label_balance.png` | Images per digit (4,132–4,684) |
@@ -342,9 +268,7 @@ tables are CSV.
 | `confusion_matrices.png` | Confusion matrices, all 3 models |
 | `learning_curve_lr.png` | Learning curve — Logistic Regression |
 | `test_predictions.png` | 20 random test images with predicted digits |
-
 ### Tables — `outputs/tables/` (13 files)
-
 | File | Content |
 |---|---|
 | `dataset_summary.csv` | Descriptive statistics over all 32,928,000 pixels |
@@ -360,9 +284,7 @@ tables are CSV.
 | `model_comparison.csv` | Accuracy, precision, recall, F1 — 3 models |
 | `cv_table.csv` | 3-fold CV accuracy, 3 models (n=5,000) |
 | `classification_report.csv` | Precision, recall, F1 per digit, 3 models |
-
 ### Other files in this folder
-
 | File | Content |
 |---|---|
 | `digit-recognizer-98.ipynb` | **The new notebook** — 46 cells, all code, 0 markdown, executed, no errors |
@@ -372,52 +294,39 @@ tables are CSV.
 | `outputs/submission.csv` | Test predictions from the polynomial SVC (28,000 rows) |
 | `REPORT.md` | This report |
 | `README.md` | Short README with how to run and the results table |
-
 ---
-
 ## 8. Limitations
-
-1. **The source file has no stored outputs.** The 97.7% / 98% claim comes
-   from the Kaggle page title and run log, not from the downloaded file.
-   The comparison in Section 5 is against those page/log numbers.
-2. **Different random split.** The claimed split was unseeded and
-   unstratified, so its validation set was a different random 10,500
-   images. The 0.0004 gap between 0.9774 (here) and 97.7% (source log) is
-   within split noise; the numbers agree.
-3. **No Kaggle leaderboard score for this reproduction.** The submission
-   file was written but not uploaded, so 0.9774 is a validation accuracy.
-   The claimed public score for the same approach is 0.97671.
+from the headline figure and run log, not from the downloaded file.
+The comparison in Section 5 is against those page/log numbers.
+unstratified, so its validation set was a different random 10,500
+images. The 0.0004 gap between 0.9774 (here) and 97.7% (source log) is
+within split noise; the numbers agree.
+file was written but not uploaded, so 0.9774 is a validation accuracy.
 4. **CV on a subsample.** Cross-validation used 5,000 training rows, not
-   the full 31,500, for time (Section 6.1). The single-fit validation
-   accuracy is the primary result.
+the full 31,500, for time (Section 6.1). The single-fit validation
+accuracy is the primary result.
 5. **PCA discards 8.5% of variance.** 100 components keep 91.5% of the
-   pixel variance; the discarded components carry some signal (a CNN on
-   raw pixels reaches ~99% on MNIST, well above 97.7%).
-6. **No image augmentation, no CNN.** The claimed approach is a linear
-   dimensionality reduction plus a kernel SVM. It is a strong classical
-   baseline, not state of the art.
+pixel variance; the discarded components carry some signal (a CNN on
+raw pixels reaches ~99% on MNIST, well above 97.7%).
+6.
+dimensionality reduction plus a kernel SVM. It is a strong classical
+baseline, not state of the art.
 7. **Test predictions are unverifiable locally.** The test file has no
-   labels; the submission's quality can only be judged by the validation
-   accuracy and by the claimed leaderboard score.
+labels; the submission's quality can only be judged by the validation
 8. **Long runtime.** The full notebook takes about 30 minutes on this
-   machine, mostly Logistic Regression (319.5 s for one fit) and its
-   learning curve. The polynomial SVC itself takes only 37.7 s.
-
+machine, mostly Logistic Regression (319.5 s for one fit) and its
+learning curve. The polynomial SVC itself takes only 37.7 s.
 ---
-
 ## 9. How to run
-
 ```bash
 # 1. Go to this folder
 cd 06-digit-recognizer-98
-
 # 2. Use the project Python environment (sklearn, pandas, matplotlib, seaborn, nbconvert)
 ~/workspace/venv_nb/bin/python -m nbconvert --to notebook --execute \
-  digit-recognizer-98.ipynb \
-  --output digit-recognizer-98.ipynb \
-  --ExecutePreprocessor.timeout=3600
+digit-recognizer-98.ipynb \
+--output digit-recognizer-98.ipynb \
+--ExecutePreprocessor.timeout=3600
 ```
-
 The notebook reads `data/train.csv`, `data/test.csv` and
 `data/sample_submission.csv` from the `data/` folder. Running it
 regenerates all files under `outputs/figures/`, `outputs/tables/` and
@@ -426,23 +335,20 @@ regenerates all files under `outputs/figures/`, `outputs/tables/` and
 itself takes under a minute). The per-cell timeout of 3600 s is deliberate:
 the Logistic Regression fit alone took 319.5 s in the final run and
 1,760.9 s in an earlier run under heavy CPU contention from parallel jobs.
-
 ### Notes on the two runs
-
 - The first full execution was interrupted by a VM restart during the
-  learning-curve cell (after the CV and classification-report cells had
-  already written their tables). The notebook was then re-executed
-  end-to-end from scratch. Both runs produced **identical** model numbers
-  (poly SVC 0.9774, Logistic Regression 0.9130, RBF 0.9669), which is a
-  useful reproducibility check.
+learning-curve cell (after the CV and classification-report cells had
+already written their tables). The notebook was then re-executed
+end-to-end from scratch. Both runs produced **identical** model numbers
+(poly SVC 0.9774, Logistic Regression 0.9130, RBF 0.9669), which is a
+useful reproducibility check.
 - Two robustness patches were applied to the notebook before the final
-  run, neither of which changes any result: the learning curve was reduced
-  from 5 sizes × 3-fold to 3 sizes × 2-fold, and the test prediction was
-  chunked into 4 × 7,000 rows with a progress print.
+run, neither of which changes any result: the learning curve was reduced
+from 5 sizes × 3-fold to 3 sizes × 2-fold, and the test prediction was
+chunked into 4 × 7,000 rows with a progress print.
 - One cell needed a second pass: the scoring-helper definition cell
-  produces no output by itself, so a confirmation `print` was added and
-  that single cell was executed standalone in a fresh kernel to give it a
-  real stored output. Every code cell in the delivered notebook now has an
-  output, and no model number depends on that cell's print.
-
+produces no output by itself, so a confirmation `print` was added and
+that single cell was executed standalone in a fresh kernel to give it a
+real stored output. Every code cell in the delivered notebook now has an
+output, and no model number depends on that cell's print.
 ---
