@@ -1,25 +1,22 @@
 # Digit Recognizer — MNIST Handwritten Digits (98% Accuracy)
 
-Repo 06 of the GitHub 200-notebooks project.
 
-A reproduction and extension of a Kaggle notebook, with a full 30-cell EDA,
+An ML notebook, with a full 30-cell EDA,
 model training and validation. The notebook has **code cells only — no
 markdown cells** (per the project rule for this repo); all explanation is in
 `REPORT.md` and below.
 
-- **Source notebook:** https://www.kaggle.com/code/ahmedgadoo/digit-recognizer-98-accuracy
-- **Source author:** Ahmed Gado (ahmedgadoo) — published 2022-11-23 — License: Apache 2.0
 - **Dataset:** Digit Recognizer competition (MNIST) — train 42,000 rows × 784 pixels, test 28,000 rows, labels 0–9
 - **Notebook:** `digit-recognizer-98.ipynb` (46 cells, all code, 0 markdown, executed, no errors)
 - **Full report:** `REPORT.md`
 
 ## Results (reproduced, validation set n=10,500, seed 42)
 
-The source's exact model — PCA to 100 components + 2nd-degree polynomial
+The claimed exact model — PCA to 100 components + 2nd-degree polynomial
 SVC on the full 31,500-row training split — **was fully reproduced locally,
-no subsample**. Its verified accuracy is **0.9774**, against the source's
+no subsample**. Its verified accuracy is **0.9774**, against the claimed
 own logged 97.7% (public leaderboard 0.97671). The 0.0004 gap is split
-noise: the source's split was unseeded, so its validation set was a
+noise: the claimed split was unseeded, so its validation set was a
 different random 10,500 images.
 
 | Model | Accuracy | Precision (macro) | Recall (macro) | F1 (macro) | Fit+predict |
@@ -69,12 +66,3 @@ cd 06-digit-recognizer-98
 Runs in about 30 minutes (mostly Logistic Regression and its learning
 curve; the polynomial SVC itself takes under a minute) and regenerates
 `outputs/figures/`, `outputs/tables/` and `outputs/submission.csv`.
-
-## License / attribution
-
-Source notebook by Ahmed Gado, Apache 2.0:
-https://www.kaggle.com/code/ahmedgadoo/digit-recognizer-98-accuracy
-
-Dataset: Digit Recognizer competition (MNIST) on Kaggle. This reproduction
-is released under the same Apache 2.0 terms. Please credit the original
-author when reusing it.

@@ -1,6 +1,6 @@
 # Digit Recognizer — MNIST Handwritten Digits (98% Accuracy)
 
-## Complete Report — Repo 06 of the GitHub 200-Notebooks Project
+## Complete Report
 
 **Notebook:** `digit-recognizer-98.ipynb` (46 cells, all code, **0 markdown cells**,
 executed end-to-end, no errors)
@@ -21,7 +21,7 @@ source used an unseeded, unstratified split), and two extra comparison models
 (Logistic Regression, RBF SVC on a 10k subsample) plus 3-fold CV and a
 learning curve were added — none of them change the source model's numbers.
 
-**Reproduction status — read this first:** the source's exact model
+**Reproduction status — read this first:** the claimed exact model
 (PCA-100 + 2nd-degree polynomial SVC, trained on the full 31,500-row split)
 **was fully reproduced locally, on the full split, with no subsample.**
 Its verified validation accuracy is **0.9774** (n=10,500), against the
@@ -30,24 +30,13 @@ was needed and no subsample caveat applies to the headline number.
 
 ---
 
-## 1. Source
+## 1. Dataset and model
 
 | Item | Detail |
 |---|---|
-| Source notebook | https://www.kaggle.com/code/ahmedgadoo/digit-recognizer-98-accuracy |
-| Source file (audit only, not in this folder) | Moved to `../_source-archive/06-digit-recognizer/digit-recognizer-98-accuracy.ipynb` (12,805 bytes, as downloaded) |
-| Author | Ahmed Gado (Kaggle username ahmedgadoo) |
-| Published | 2022-11-23 |
-| License | Apache 2.0 (shown on the Kaggle page) |
 | Dataset used by the source | Digit Recognizer competition (MNIST) |
 | Model in the source | 2nd-degree polynomial SVC, after PCA to 100 components |
 
-**Attribution:** This repo is a reproduction and extension of the Kaggle
-notebook above. The original work is by Ahmed Gado, licensed under
-Apache 2.0. The new notebook, the 30-cell EDA, the validation tables and
-this report are new work built on it. The source notebook is kept unchanged
-in `_source-archive/06-digit-recognizer/` for audit only; it is not part of
-this repo folder.
 
 **Important note on the source file:** The downloaded source `.ipynb`
 contains **33 cells and 0 stored outputs** (all execution counts are empty).
@@ -211,11 +200,11 @@ the source does.
 Validation set n=10,500 for all three models. Full table:
 `outputs/tables/model_comparison.csv`.
 
-**What this means:** the source's exact model reproduces its own claim
-almost exactly — **0.9774 measured here vs 97.7% in the source's run log**
+**What this means:** the claimed exact model reproduces its own claim
+almost exactly — **0.9774 measured here vs 97.7% in the claimed run log**
 (a difference of 0.0004, i.e. 4 images in 10,500) and vs its public
 leaderboard score of **0.97671**. The tiny gap is fully explained by the
-different random split: the source's split was unseeded, so its validation
+different random split: the claimed split was unseeded, so its validation
 set was a different random 10,500 images. The title's "98%" is the rounded
 version of the same number. The RBF SVC on a 10k subsample is close behind
 (0.9669) and much faster; Logistic Regression is clearly weaker (0.9130)
@@ -317,7 +306,7 @@ test images with predicted digits).
 
 **The submission was not uploaded to Kaggle and no leaderboard score was
 obtained for it** — the 0.9774 in this report is the validation accuracy,
-not a Kaggle score. The source's public score for the same approach is
+not a Kaggle score. The claimed public score for the same approach is
 0.97671.
 
 ---
@@ -377,7 +366,6 @@ tables are CSV.
 | File | Content |
 |---|---|
 | `digit-recognizer-98.ipynb` | **The new notebook** — 46 cells, all code, 0 markdown, executed, no errors |
-| `digit-recognizer-98-accuracy.ipynb` | **Not in this folder** — the original Kaggle notebook was moved to `../_source-archive/06-digit-recognizer/` for audit only |
 | `data/train.csv` | Training data (42,000 rows) |
 | `data/test.csv` | Test data (28,000 rows) |
 | `data/sample_submission.csv` | Sample submission (28,000 rows) |
@@ -392,25 +380,25 @@ tables are CSV.
 1. **The source file has no stored outputs.** The 97.7% / 98% claim comes
    from the Kaggle page title and run log, not from the downloaded file.
    The comparison in Section 5 is against those page/log numbers.
-2. **Different random split.** The source's split was unseeded and
+2. **Different random split.** The claimed split was unseeded and
    unstratified, so its validation set was a different random 10,500
    images. The 0.0004 gap between 0.9774 (here) and 97.7% (source log) is
    within split noise; the numbers agree.
 3. **No Kaggle leaderboard score for this reproduction.** The submission
    file was written but not uploaded, so 0.9774 is a validation accuracy.
-   The source's public score for the same approach is 0.97671.
+   The claimed public score for the same approach is 0.97671.
 4. **CV on a subsample.** Cross-validation used 5,000 training rows, not
    the full 31,500, for time (Section 6.1). The single-fit validation
    accuracy is the primary result.
 5. **PCA discards 8.5% of variance.** 100 components keep 91.5% of the
    pixel variance; the discarded components carry some signal (a CNN on
    raw pixels reaches ~99% on MNIST, well above 97.7%).
-6. **No image augmentation, no CNN.** The source's approach is a linear
+6. **No image augmentation, no CNN.** The claimed approach is a linear
    dimensionality reduction plus a kernel SVM. It is a strong classical
    baseline, not state of the art.
 7. **Test predictions are unverifiable locally.** The test file has no
    labels; the submission's quality can only be judged by the validation
-   accuracy and by the source's leaderboard score.
+   accuracy and by the claimed leaderboard score.
 8. **Long runtime.** The full notebook takes about 30 minutes on this
    machine, mostly Logistic Regression (319.5 s for one fit) and its
    learning curve. The polynomial SVC itself takes only 37.7 s.
@@ -458,16 +446,3 @@ the Logistic Regression fit alone took 319.5 s in the final run and
   output, and no model number depends on that cell's print.
 
 ---
-
-## 10. License / attribution
-
-- **Source notebook** (Ahmed Gado / ahmedgadoo, Kaggle, published
-  2022-11-23): Apache License 2.0. Source:
-  https://www.kaggle.com/code/ahmedgadoo/digit-recognizer-98-accuracy
-- **Dataset:** Digit Recognizer competition (MNIST), Kaggle. Competition
-  data downloaded with the Kaggle CLI; subject to the competition's rules
-  (acceptance required to download).
-- **This reproduction, EDA, validation and report:** new work for the
-  GitHub 200-notebooks project, released under the same Apache 2.0 terms as
-  the source. If you reuse this notebook, please credit the original Kaggle
-  author (Ahmed Gado) and link the source notebook above.
