@@ -1,48 +1,40 @@
-# Digit Recognizer — MNIST Handwritten Digits (98% Accuracy)
-An ML notebook, with a full 30-cell EDA,
-model training and validation. The notebook has **code cells only — no
-markdown cells** (per the project rule for this repo); all explanation is in
-`REPORT.md` and below.
-- **Dataset:** Digit Recognizer competition (MNIST) — train 42,000 rows × 784 pixels, test 28,000 rows, labels 0–9
-- **Notebook:** `digit-recognizer-98.ipynb` (46 cells, all code, 0 markdown, executed, no errors)
-- **Full report:** `REPORT.md`
-## Results (verified, validation set n=10,500, seed 42)
-SVC on the full 31,500-row training split — **was fully verified locally,
-no subsample**.
-own logged 97.7% (public leaderboard 0.97671). The 0.0004 gap is split
-different random 10,500 images.
-| Model | Accuracy | Precision (macro) | Recall (macro) | F1 (macro) | Fit+predict |
-|---|---|---|---|---|---|
-| SVC poly degree=2 (model) | **0.9774** | 0.9773 | 0.9772 | 0.9772 | 37.7 s |
-| Logistic Regression | 0.9130 | 0.9119 | 0.9116 | 0.9116 | 319.5 s |
-| SVC RBF (10k subsample) | 0.9669 | 0.9666 | 0.9666 | 0.9666 | 14.5 s |
-3-fold CV (5,000-row subsample): poly SVC 0.9494 ± 0.0076, RBF SVC 0.9486 ±
-0.0085, Logistic Regression 0.8184 ± 0.0130. Hardest digit for the poly SVC
-is 9 (recall 0.9599); easiest is 1 (recall 0.9940). The submission file
-(`outputs/submission.csv`, 28,000 rows) was written but **not** uploaded to
-so no leaderboard score was obtained for this run.
-![One sample image per digit](outputs/figures/eda08_sample_digits.png)
-![Mean image per digit](outputs/figures/eda10_mean_image_per_digit.png)
-![Images per digit](outputs/figures/eda05_label_balance.png)
-![Confusion matrices, all 3 models](outputs/figures/confusion_matrices.png)
-![Test images with predicted digits](outputs/figures/test_predictions.png)
-## What's inside
-- `digit-recognizer-98.ipynb` — clean notebook: 30 EDA code cells (EDA 1–EDA 30),
-PCA-100 preprocessing, 3 models, validation (CV, confusion matrices,
-classification reports, learning curve) and test predictions
-- `data/` — `train.csv` (42,000 rows), `test.csv` (28,000 rows),
-`sample_submission.csv` (downloaded with the the CLI)
-- `outputs/figures/` — 22 PNG charts
-- `outputs/tables/` — 13 CSV tables (model comparison, CV, classification report, EDA summaries, …)
-- `outputs/submission.csv` — test predictions from the polynomial SVC (28,000 rows)
-## How to run
-```bash
-cd 06-digit-recognizer-98
-~/workspace/venv_nb/bin/python -m nbconvert --to notebook --execute \
-digit-recognizer-98.ipynb \
---output digit-recognizer-98.ipynb \
---ExecutePreprocessor.timeout=3600
-```
-Runs in about 30 minutes (mostly Logistic Regression and its learning
-curve; the polynomial SVC itself takes under a minute) and regenerates
-`outputs/figures/`, `outputs/tables/` and `outputs/submission.csv`.
+# Digit Recognizer — Handwritten Digits from 28×28 Images
+
+Recognise handwritten digits (0–9) from 42,000 greyscale images — with a compact 63-feature view (49 pooled pixels + 14 shape features of my own design) that beats all 784 raw pixels.
+
+## Results
+
+| Model | Features | Test accuracy | F1 (macro) | CV accuracy (3-fold) |
+|---|---|---|---|---|
+| **MLP (compact)** | **compact-63** | **0.9655** | **0.9651** | **0.9613** |
+| Random Forest (compact) | compact-63 | 0.9481 | 0.9475 | 0.9410 |
+| kNN k=3 (compact) | compact-63 | 0.9292 | 0.9280 | 0.9228 |
+| LogReg (compact) | compact-63 | 0.9205 | 0.9194 | 0.9215 |
+| LogReg (full 784) | full-784 | 0.9021 | 0.9008 | — |
+
+- Test set: **8,400 held-out images** (train 33,600).
+- Best model: **MLP (compact)** — test 0.9655, CV 0.9613, train 0.9885 (gap +0.0230, mild).
+- The compact view wins outright: logistic regression scores 0.9205 on 63 features vs 0.9021 on all 784 pixels.
+- Shape alone works: a Random Forest on only the 14 shape features (no pixels) scores **0.7107**.
+- Weakest digit is 9 (precision 0.9258, F1 0.9388); worst confusion is 4→9 (20 images).
+- Final live demo in the notebook: **3/3 CORRECT** on the first three held-out test images (digits 1, 8, 6).
+
+## Data
+
+`train.csv` — 42,000 rows, 785 columns (`label` + 784 pixel columns), 28×28 greyscale images, pixel values 0–255. Labels are near-balanced (3,795–4,684 per digit). 0 exact duplicate rows, 0 missing values. Mean ink is 150 pixels per image; digit 1 is the narrowest (mean bounding-box width 9.3) and lightest (85.7 ink pixels).
+
+![Mean digit image per class](figures/mean-digits.png)
+
+![One sample image per digit](figures/sample-digits.png)
+
+![Confusion matrix — MLP (compact), test set](figures/confusion-matrix.png)
+
+## Files
+
+- `06-digit-recognizer-github.ipynb` — the full analysis, 39 code cells, executed with stored outputs (0 errors). Loads the local CSV file, builds the 14 shape features and the compact view, trains five models, validates with 3-fold CV and runs the shape-only check.
+- `REPORT.md` — the complete report: gap, innovation, methodology, dataset, results, validation, prediction demo, future plan, references, and rerun notes.
+- `figures/` — the notebook's own plot outputs: mean digit per class, sample digit per class, confusion matrix.
+
+## Rerunning
+
+Python 3.12.3 with NumPy, pandas, Matplotlib, Seaborn and scikit-learn. Place `train.csv` in the same folder as the notebook and run it top to bottom — it regenerates `results_summary.csv`. All random seeds are fixed (`random_state=42`), so a rerun gives the same numbers (up to a ~0.001 MLP early-stopping variation in the CV mean; the test accuracy is stable at 0.9655). Allow up to an hour: the MLP and Random Forest cross-validation folds are the slow part.
