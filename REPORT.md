@@ -81,7 +81,7 @@ Best model by test accuracy: **MLP (compact)** — test 0.9655, CV 0.9613. The c
 ### Best model in detail — MLP (compact) classification report (test set)
 
 | Digit | Precision | Recall | F1-score | Support |
-|---|---|---|---|---|
+|---|---|---|---|
 | 0 | 0.9770 | 0.9758 | 0.9764 | 827 |
 | 1 | 0.9841 | 0.9904 | 0.9872 | 937 |
 | 2 | 0.9688 | 0.9677 | 0.9682 | 835 |
@@ -111,7 +111,7 @@ Digit 1 is the easiest (F1 0.9872); digit 9 is the hardest (precision 0.9258, F1
 | 5 → 3 | 10 |
 | 2 → 3 | 10 |
 
-Digit 9 is the confusion magnet: it is the predicted side in 4 of the 8 worst pairs (4→9, 7→9, 8→9 and the reverse 9→7, 9→4).
+Digit 9 is the confusion magnet: it appears in 5 of the 8 worst pairs — as the predicted side in 4→9, 7→9 and 8→9, and as the true side in the reverse 9→7 and 9→4.
 
 ![Confusion matrix — MLP (compact), test set](figures/confusion-matrix.png)
 
