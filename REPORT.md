@@ -81,7 +81,7 @@ Best model by test accuracy: **MLP (compact)** — test 0.9655, CV 0.9613. The c
 ### Best model in detail — MLP (compact) classification report (test set)
 
 | Digit | Precision | Recall | F1-score | Support |
-|---|---|---|---|
+|---|---|---|---|---|
 | 0 | 0.9770 | 0.9758 | 0.9764 | 827 |
 | 1 | 0.9841 | 0.9904 | 0.9872 | 937 |
 | 2 | 0.9688 | 0.9677 | 0.9682 | 835 |
